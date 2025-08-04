@@ -1,0 +1,33 @@
+{
+	"compilerOptions": {
+		"target": "ESNext",
+		"module": "NodeNext",
+		"rootDir": "./",
+		"outDir": "./dist",
+		"useDefineForClassFields": true,
+		"lib": ["ESNext", "DOM"],
+		"skipLibCheck": true,
+		"declaration": true,
+		"declarationDir": "./dist",
+		"declarationMap": true,
+		"sourceMap": true,
+		"paths": {
+			"@/*": ["./src/*"]
+		},
+
+		/* Bundler mode */
+		"verbatimModuleSyntax": true,
+		"moduleDetection": "force",
+
+		/* Linting */
+		"strict": true,
+		"noUnusedLocals": true,
+		"noUnusedParameters": true,
+		"erasableSyntaxOnly": true,
+		"noFallthroughCasesInSwitch": true,
+		"noUncheckedSideEffectImports": true
+	},
+	"include": ["src", "test"],
+	"exclude": ["node_modules", ".history/**"],
+	"types": ["bun-types"]
+}

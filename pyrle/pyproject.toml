@@ -1,0 +1,51 @@
+[project]
+name = "pyrle"
+description = "Experimental RLE implementation"
+readme = "README.md"
+authors = [
+    { name = "Chang Gao", email = "changgao@meshy.ai" },
+]
+requires-python = ">=3.11"
+dynamic = ["version"]
+dependencies = [
+    "numpy>=1.26.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.version]
+path = "src/pyrle/__init__.py"
+
+[dependency-groups]
+dev = [
+    "autoflake>=2.3.1",
+    "line-profiler>=5.0.0",
+    "nox>=2025.5.1",
+    "pdbpp>=0.11.7",
+    "pyright>=1.1.403",
+    "pytest>=8.4.1",
+    "ruff>=0.12.5",
+]
+
+[tool.autoflake]
+in-place = true
+recursive = true
+remove-all-unused-imports = true
+ignore-init-module-imports = true
+remove-duplicate-keys = true
+remove-unused-variables = true
+
+[tool.ruff]
+line-length = 88
+target-version = "py311"
+
+[tool.pyright]
+reportMissingImports = "error"
+exclude = [
+    "*/tests",
+    "*/tests/**",
+    "**/__pycache__",
+    "**/node_modules",
+]
