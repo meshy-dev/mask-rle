@@ -321,6 +321,48 @@ def encode(mask: Mask, mode: Literal[0, 1] | None = None) -> NDArray[uint32]:
 
     :rtype: numpy.ndarray
     :return: Encoded RLE.
+
+    :Example:
+
+        Basic usage with auto-detection:
+
+        >>> import numpy as np
+        >>> from pyrle.rle import encode
+        >>> 
+        >>> # Create a simple rectangular mask
+        >>> mask = np.zeros((100, 100), dtype=np.uint8)
+        >>> mask[40:60, 40:60] = 1  # Rectangle in the center
+        >>> 
+        >>> # Encode with auto-detection (recommended)
+        >>> encoded = encode(mask)
+        >>> print(f"Encoded size: {len(encoded)} elements")
+        >>> print(f"Mode used: {encoded[1]}")
+
+        Force specific encoding mode:
+
+        >>> # Force mode 0 (better for simple patterns)
+        >>> encoded_v0 = encode(mask, mode=0)
+        >>> 
+        >>> # Force mode 1 (better for complex patterns)
+        >>> encoded_v1 = encode(mask, mode=1)
+        >>> 
+        >>> # Compare sizes
+        >>> print(f"Mode 0 size: {len(encoded_v0)}")
+        >>> print(f"Mode 1 size: {len(encoded_v1)}")
+
+        Complex pattern example:
+
+        >>> # Create a complex pattern
+        >>> complex_mask = np.zeros((50, 50), dtype=np.uint8)
+        >>> for i in range(0, 50, 2):
+        ...     complex_mask[i, :] = 1  # Alternating rows
+        >>> 
+        >>> # Auto-detect will likely choose mode 1 for this pattern
+        >>> encoded = encode(complex_mask)
+        >>> print(f"Complex pattern encoded with mode: {encoded[1]}")
+
+    :raises ValueError: If mode is not 0 or 1
+    :raises ValueError: If mask is not 2D or not binary
     """
     rows, cols = _validate_mask(mask)
 
@@ -356,6 +398,65 @@ def decode(rle: RLESequence) -> Mask:
 
     :rtype: numpy.ndarray
     :return: Decoded 2D binary mask.
+
+    :Example:
+
+        Basic decode usage:
+
+        >>> import numpy as np
+        >>> from pyrle.rle import encode, decode
+        >>> 
+        >>> # Create and encode a mask
+        >>> original_mask = np.zeros((50, 50), dtype=np.uint8)
+        >>> original_mask[20:30, 20:30] = 1  # Square in the center
+        >>> encoded = encode(original_mask)
+        >>> 
+        >>> # Decode back to mask
+        >>> decoded_mask = decode(encoded)
+        >>> 
+        >>> # Verify they are identical
+        >>> np.array_equal(original_mask, decoded_mask)
+        True
+
+        Working with different encoding modes:
+
+        >>> # Create a mask
+        >>> mask = np.zeros((100, 100), dtype=np.uint8)
+        >>> mask[40:60, 40:60] = 1
+        >>> 
+        >>> # Encode with different modes
+        >>> encoded_v0 = encode(mask, mode=0)
+        >>> encoded_v1 = encode(mask, mode=1)
+        >>> 
+        >>> # Both can be decoded the same way
+        >>> decoded_v0 = decode(encoded_v0)
+        >>> decoded_v1 = decode(encoded_v1)
+        >>> 
+        >>> # Results are identical
+        >>> np.array_equal(decoded_v0, decoded_v1)
+        True
+        >>> np.array_equal(decoded_v0, mask)
+        True
+
+        Complex pattern round-trip:
+
+        >>> # Create a complex pattern
+        >>> complex_mask = np.zeros((30, 30), dtype=np.uint8)
+        >>> for i in range(0, 30, 3):
+        ...     complex_mask[i:i+2, :] = 1  # Stripes
+        >>> 
+        >>> # Encode and decode
+        >>> encoded = encode(complex_mask)
+        >>> decoded = decode(encoded)
+        >>> 
+        >>> # Verify round-trip
+        >>> np.array_equal(complex_mask, decoded)
+        True
+        >>> print(f"Original shape: {complex_mask.shape}")
+        >>> print(f"Decoded shape: {decoded.shape}")
+
+    :raises ValueError: If RLE data format is invalid
+    :raises ValueError: If encoding mode is unknown
     """
     data, _, mode, rows, cols = _validate_and_transform_rle(rle)
     match mode:

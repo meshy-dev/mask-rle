@@ -2,7 +2,7 @@
 	"compilerOptions": {
 		"target": "ESNext",
 		"module": "NodeNext",
-		"rootDir": "./",
+		"rootDir": "./src",
 		"outDir": "./dist",
 		"useDefineForClassFields": true,
 		"lib": ["ESNext", "DOM"],
@@ -27,7 +27,7 @@
 		"noFallthroughCasesInSwitch": true,
 		"noUncheckedSideEffectImports": true
 	},
-	"include": ["src", "test"],
-	"exclude": ["node_modules", ".history/**"],
+	"include": ["src"],
+	"exclude": ["node_modules", ".history/**", "test", "dist"],
 	"types": ["bun-types"]
 }

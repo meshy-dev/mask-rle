@@ -1,5 +1,20 @@
+/**
+ * 2D binary mask type, flattened to 1D array
+ * where 0 represents background and 1 represents foreground
+ */
 export type Mask = Uint8Array; // 2D binary mask flattened to 1D
+
+/**
+ * RLE encoded sequence type
+ * contains encoded run-length data
+ */
 export type RLESequence = Uint32Array;
+
+/**
+ * Encoding mode type
+ * - 0: Original encoding mode, suitable for simple patterns
+ * - 1: New encoding mode, suitable for complex patterns
+ */
 export type EncodingMode = 0 | 1;
 
 function validateMask(mask: Mask, rows: number, cols: number): void {
@@ -157,21 +172,6 @@ export function decodeV1(rle: RLESequence, fgVal: number = 1): Mask {
 	return mask;
 }
 
-/**
- * Estimates the coverage (proportion of foreground pixels) in a mask.
- *
- * For small masks (length < 400), uses exact calculation by traversing all pixels.
- * For large masks, uses random sampling with 384 samples for 95% confidence level
- * and 5% margin of error.
- *
- * Mathematical basis: For 95% confidence level (z_{0.025} ≈ 1.96) and 5% error (ε = 0.05),
- * the required sample size is m ≥ z_{α/2}^2 / (4ε^2) = 1.96^2 / (4 * 0.05^2) = 384.16.
- * We use m = 384 samples for efficiency.
- *
- * @param mask - The binary mask to analyze
- * @param fgVal - The foreground value (default: 1)
- * @returns The estimated coverage ratio (0.0 to 1.0)
- */
 function estimateCoverage(mask: Mask, fgVal: number = 1): number {
 	const length = mask.length;
 
@@ -264,7 +264,7 @@ function determineEncodingMode(
 		score -= 1;
 	}
 
-	// Transition count scoring
+	// Transition scoring
 	if (avgTransitionsPerRow > 6) {
 		score += 2;
 	} else if (avgTransitionsPerRow > 3) {
@@ -302,12 +302,50 @@ function determineEncodingMode(
 	return score >= 1 ? 1 : 0;
 }
 
+/**
+ * Encoding options type
+ */
 export type EncodeOptions = {
+	/** Foreground value, defaults to 1 */
 	fgVal?: number;
+	/** Background value, defaults to 0 */
 	bgVal?: number;
+	/** Encoding mode, defaults to undefined for automatic detection */
 	mode?: EncodingMode;
 };
 
+/**
+ * Encode 2D binary mask to RLE format
+ * 
+ * @param mask - 2D binary mask where 0 represents background and 1 represents foreground
+ * @param rows - Number of rows in the mask
+ * @param cols - Number of columns in the mask
+ * @param options - Encoding options
+ * @param options.fgVal - Foreground value, defaults to 1
+ * @param options.bgVal - Background value, defaults to 0
+ * @param options.mode - Encoding mode. Defaults to undefined for automatic detection
+ *   - 0: Better for sparse/dense masks with simple patterns
+ *   - 1: Better for complex patterns with many transitions
+ * 
+ * @returns Encoded RLE data with header [version, mode, rows, cols, ...]
+ * 
+ * @example
+ * ```typescript
+ * // Create a simple rectangular mask
+ * const mask = new Uint8Array(100 * 100);
+ * // Set foreground regions...
+ * 
+ * // Auto-detect optimal encoding mode
+ * const encoded = encode(mask, 100, 100);
+ * 
+ * // Force specific mode
+ * const encodedV0 = encode(mask, 100, 100, { mode: 0 });
+ * const encodedV1 = encode(mask, 100, 100, { mode: 1 });
+ * ```
+ * 
+ * @throws {Error} When mask is not 2D array or not binary
+ * @throws {Error} When encoding mode is not 0 or 1
+ */
 export function encode(
 	mask: Mask,
 	rows: number,
@@ -349,10 +387,41 @@ export function encode(
 	return result;
 }
 
+/**
+ * Decoding options type
+ */
 export type DecodeOptions = {
+	/** Foreground value, defaults to 1 */
 	fgVal?: number;
 };
 
+/**
+ * Decode RLE data to 2D binary mask
+ * 
+ * @param rle - RLE encoded data with header [version, mode, rows, cols, ...]
+ * @param options - Decoding options
+ * @param options.fgVal - Foreground value, defaults to 1
+ * 
+ * @returns Object containing decoded mask and dimensions
+ * @returns {Mask} returns.mask - Decoded 2D binary mask
+ * @returns {number} returns.rows - Number of rows in the mask
+ * @returns {number} returns.cols - Number of columns in the mask
+ * 
+ * @example
+ * ```typescript
+ * // Decode RLE data
+ * const { mask, rows, cols } = decode(encodedData);
+ * 
+ * // Use custom foreground value
+ * const { mask, rows, cols } = decode(encodedData, { fgVal: 255 });
+ * 
+ * // Verify decoded result
+ * console.log(`Decoded mask dimensions: ${rows}x${cols}`);
+ * ```
+ * 
+ * @throws {Error} When RLE data format is invalid
+ * @throws {Error} When encoding mode is unknown
+ */
 export function decode(
 	rle: RLESequence,
 	options?: DecodeOptions,
