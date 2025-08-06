@@ -1,0 +1,15 @@
+[project]
+name = "file-size-comparision"
+version = "0.1.0"
+description = "File size comparision"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "matplotlib>=3.10.5",
+    "numpy>=2.3.2",
+    "pillow>=11.3.0",
+    "pyrle",
+]
+
+[tool.uv.sources]
+pyrle = { path = "../../", editable = true }
